@@ -10,8 +10,8 @@ Hand this document to the **Next.js repo** (or another SPA). It describes how th
 
 | Backend `.env` | Typical local value | Meaning |
 | --- | --- | --- |
-| `APP_URL` | `http://localhost:8000` | Laravel origin (API). Use the URL your Next app calls (scheme + host + port). |
-| `FRONTEND_URL` | `http://localhost:3000` | Next origin — drives **`config/cors.php`** `allowed_origins` (comma-separated if multiple). |
+| `APP_URL` | `http://localhost:8000` | Laravel origin (API). Use the URL your frontend calls (scheme + host + port). |
+| `FRONTEND_URL` | `http://localhost:3000` | Frontend origin — drives **`config/cors.php`** `allowed_origins`. |
 | `SANCTUM_STATEFUL_DOMAINS` | `localhost:3000,127.0.0.1:3000` | Hosts allowed to send session cookies on API requests (**no** scheme). |
 | `SESSION_DOMAIN` | `localhost` | Cookie domain — use `localhost` when front + API are both on `localhost` with different ports. |
 
@@ -47,7 +47,7 @@ Call this **before** register/login/logout, or after **419** / expired session.
 
 ## 4. Registration
 
-**`POST {APP_URL}/register`** (Fortify — **not** under `/api`)
+**`POST {APP_URL}/api/register`** (Fortify is configured with the `api` prefix)
 
 JSON body:
 
@@ -77,7 +77,7 @@ Then fetch the profile if needed (see §6).
 
 ## 5. Login
 
-**`POST {APP_URL}/login`** (Fortify — **not** under `/api`)
+**`POST {APP_URL}/api/login`** (Fortify is configured with the `api` prefix)
 
 JSON body:
 
@@ -99,7 +99,7 @@ This backend has **two-factor authentication enabled** in Fortify. If the accoun
 
 - **HTTP `200`**
 - JSON: `{ "two_factor": true }`
-- Session has pending login state — client must complete **`POST {APP_URL}/two-factor-challenge`** (see §8).
+- Session has pending login state — client must complete **`POST {APP_URL}/api/two-factor-challenge`** (see §8).
 
 **Failure**
 
@@ -124,7 +124,7 @@ This backend has **two-factor authentication enabled** in Fortify. If the accoun
 
 ## 7. Logout (same cookie rules)
 
-**`POST {APP_URL}/logout`**
+**`POST {APP_URL}/api/logout`**
 
 - CSRF header required (§3).
 - **`credentials: 'include'`**
@@ -137,9 +137,9 @@ This backend has **two-factor authentication enabled** in Fortify. If the accoun
 
 ## 8. Appendix: two-factor completion (`two_factor: true`)
 
-Only needed when **`POST /login`** returned **`{ "two_factor": true }`**.
+Only needed when **`POST /api/login`** returned **`{ "two_factor": true }`**.
 
-**`POST {APP_URL}/two-factor-challenge`**
+**`POST {APP_URL}/api/two-factor-challenge`**
 
 JSON body (one of):
 
@@ -212,7 +212,7 @@ export async function register(payload: {
   password_confirmation: string;
 }): Promise<void> {
   await ensureCsrfCookie();
-  await apiJson('/register', {
+  await apiJson('/api/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -225,7 +225,7 @@ export async function login(payload: {
   remember?: boolean;
 }): Promise<{ two_factor: boolean }> {
   await ensureCsrfCookie();
-  return apiJson<{ two_factor: boolean }>('/login', {
+  return apiJson<{ two_factor: boolean }>('/api/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -236,7 +236,7 @@ export async function completeTwoFactor(
   payload: { code: string } | { recovery_code: string },
 ): Promise<void> {
   await ensureCsrfCookie();
-  await apiJson('/two-factor-challenge', {
+  await apiJson('/api/two-factor-challenge', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -245,7 +245,7 @@ export async function completeTwoFactor(
 
 export async function logout(): Promise<void> {
   await ensureCsrfCookie();
-  await apiJson('/logout', {
+  await apiJson('/api/logout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{}',
@@ -265,13 +265,13 @@ export async function fetchCurrentUser(): Promise<unknown> {
 | Action | Method | Path |
 | --- | --- | --- |
 | CSRF cookie | GET | `/sanctum/csrf-cookie` |
-| Register | POST | `/register` |
-| Login | POST | `/login` |
-| 2FA challenge | POST | `/two-factor-challenge` |
+| Register | POST | `/api/register` |
+| Login | POST | `/api/login` |
+| 2FA challenge | POST | `/api/two-factor-challenge` |
 | Current user | GET | `/api/user` |
 | Logout | POST | `/logout` |
 
-All paths are relative to **`APP_URL`** (e.g. `http://localhost:8000/register`).
+All paths are relative to **`APP_URL`** (e.g. `http://localhost:8000/api/register`).
 
 ---
 
@@ -281,7 +281,7 @@ All paths are relative to **`APP_URL`** (e.g. `http://localhost:8000/register`).
 | --- | --- |
 | **401** on `/api/user` after “successful” login | Cookies not sent (`credentials` missing), wrong API origin, or host not listed in `SANCTUM_STATEFUL_DOMAINS`. |
 | **419** (“Page Expired”) on POST | Missing or stale CSRF — call **`GET /sanctum/csrf-cookie`** again, then retry with fresh **`X-XSRF-TOKEN`**. |
-| CORS error | `FRONTEND_URL` must include your Next origin exactly (`http://localhost:3000`, not `*.localhost`). |
-| **422** on login with correct password | User may need **`POST /two-factor-challenge`** if **`two_factor: true`** was returned. |
+| CORS error | `FRONTEND_URL` must include your frontend origin exactly (`http://localhost:3000`, not `*.localhost`). |
+| **422** on login with correct password | User may need **`POST /api/two-factor-challenge`** if **`two_factor: true`** was returned. |
 
 Related: chat-specific API usage stays in **`docs/chat-frontend.md`**; this file is **auth/session only**.

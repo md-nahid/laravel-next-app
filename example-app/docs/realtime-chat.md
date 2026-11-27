@@ -10,7 +10,7 @@ From `example-app`:
 composer install
 ```
 
-From `next-app`:
+From `next-app` (or `tanstack-app`):
 
 ```bash
 bun install
@@ -57,6 +57,24 @@ NEXT_PUBLIC_REVERB_PORT=8080
 ```
 
 The same variable names are documented in `next-app/.env.example`.
+
+## TanStack Start frontend
+
+The TanStack Start client is in `tanstack-app/` and runs at
+`http://localhost:3000` (stop Next.js while using it). Configure
+`tanstack-app/.env.local` from its example:
+
+```env
+VITE_API_URL=http://localhost:8000
+VITE_REVERB_APP_KEY=local
+VITE_REVERB_HOST=localhost
+VITE_REVERB_PORT=8080
+VITE_REVERB_SCHEME=http
+```
+
+From `tanstack-app/`, run `bun install && bun run dev`. The app uses Laravel
+Sanctum cookies and CSRF tokens, and subscribes to the authenticated
+`users.{userId}` Reverb private channel.
 
 ## 4. Start the backend services
 

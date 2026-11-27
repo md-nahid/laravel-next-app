@@ -1,11 +1,11 @@
 # example-app (API)
 
-Headless Laravel 13 backend that exposes a JSON API for the separate Next.js frontend. Authentication uses Laravel Sanctum SPA cookies with Laravel Fortify in headless mode.
+Headless Laravel 13 backend that exposes a JSON API for the Next.js and TanStack Start frontends. Authentication uses Laravel Sanctum SPA cookies with Laravel Fortify in headless mode.
 
 - PHP: 8.4
 - Database: PostgreSQL 17
 - Auth: Fortify + Sanctum
-- Frontend: separate app in `../next-app`
+- Frontends: separate apps in `../next-app` and `../tanstack-app`
 - Tooling: Composer, Pint, PHPUnit, Laravel Boost MCP
 
 ## Prerequisites
@@ -54,7 +54,7 @@ This means you usually do not need to run a separate setup step on a fresh machi
 
 ## Start the frontend
 
-This API is meant to be used with the Next.js frontend in `../next-app`.
+This API can be used with either frontend.
 
 Open a second terminal and run:
 
@@ -76,6 +76,19 @@ Then open:
 
 - Frontend: http://localhost:3000
 - API: http://localhost:8000
+
+To run the TanStack Start frontend instead, stop Next.js (both use port 3000)
+and run:
+
+```bash
+cd ../tanstack-app
+cp .env.example .env.local
+bun install
+bun run dev
+```
+
+Open http://localhost:3000. The frontend README documents its API and Reverb
+environment variables.
 
 ## Common Docker commands
 
@@ -149,12 +162,13 @@ When running PHP on the host, set `DB_HOST=127.0.0.1` in your `.env` file.
 
 ## Authentication flow
 
-The Next.js app talks to this API on a different origin, usually `http://localhost:3000` to `http://localhost:8000`.
+The frontend talks to this API at `http://localhost:8000` from
+`http://localhost:3000`. Run either Next.js or TanStack Start at a time.
 
 1. Request a CSRF cookie before state-changing requests:
    `GET /sanctum/csrf-cookie`
 2. Register or log in via Fortify endpoints:
-   `POST /register`, `POST /login`, `POST /logout`
+`POST /api/register`, `POST /api/login`, `POST /api/logout`
 3. Authenticated requests use the session cookie automatically.
 
 The relevant defaults are already configured in `.env.example`:

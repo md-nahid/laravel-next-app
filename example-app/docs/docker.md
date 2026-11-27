@@ -13,7 +13,9 @@ This guide explains how this project runs in Docker, what each file does, and ho
 | `app`      | `example-app`           | Laravel API (`php artisan serve` on port 8000) |
 | `postgres` | `example-app-postgres`  | PostgreSQL database                          |
 
-The Next.js frontend is **not** part of this Compose file. It runs separately (default `http://localhost:3000`) and talks to the API at `http://localhost:8000`.
+The frontends are **not** part of this Compose file. Next.js and TanStack Start
+run separately at `http://localhost:3000` (only one at a time); both talk to
+the API at `http://localhost:8000`.
 
 ---
 
@@ -21,7 +23,7 @@ The Next.js frontend is **not** part of this Compose file. It runs separately (d
 
 ```mermaid
 flowchart LR
-    Browser["Browser / Next.js"]
+    Browser["Browser / frontend"]
     App["app container\nPHP 8.4 + Laravel"]
     DB["postgres container\nPostgreSQL 17"]
 
@@ -259,7 +261,7 @@ If something else is bound to `8000` or `5432`, set a different host port:
 APP_PORT=8080 DB_PORT=5433 docker compose up -d
 ```
 
-Update `APP_URL` and your Next.js `NEXT_PUBLIC_REST_API_ENDPOINT` accordingly.
+Update `APP_URL` and the frontend's API origin accordingly.
 
 ### Slow first boot
 
