@@ -7,7 +7,7 @@ return [
     | Cross-Origin Resource Sharing (CORS) Configuration
     |--------------------------------------------------------------------------
     |
-    | These paths are exposed to the Next.js SPA. Sanctum's CSRF cookie
+    | These paths are exposed to the browser SPA. Sanctum's CSRF cookie
     | endpoint and the Fortify auth endpoints (login, logout, register,
     | password reset) live outside `/api`, so they are listed explicitly.
     |

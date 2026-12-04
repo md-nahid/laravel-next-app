@@ -1,6 +1,7 @@
 # Frontend guide: login & registration (Sanctum SPA + Fortify)
 
-Hand this document to the **Next.js repo** (or another SPA). It describes how that client talks to **this Laravel API** for session-based auth using **first-party cookies**, not bearer tokens.
+This document describes how a browser SPA talks to **this Laravel API** for
+session-based auth using **first-party cookies**, not bearer tokens.
 
 **Backend stack:** Laravel 13 · Fortify (`views => false`, JSON-capable) · Sanctum stateful guard · `web` middleware on Fortify routes.
 
@@ -15,7 +16,8 @@ Hand this document to the **Next.js repo** (or another SPA). It describes how th
 | `SANCTUM_STATEFUL_DOMAINS` | `localhost:3000,127.0.0.1:3000` | Hosts allowed to send session cookies on API requests (**no** scheme). |
 | `SESSION_DOMAIN` | `localhost` | Cookie domain — use `localhost` when front + API are both on `localhost` with different ports. |
 
-**Next.js:** set something like `NEXT_PUBLIC_API_URL=http://localhost:8000` and always request that origin for auth + `/api/*`.
+For the TanStack Start frontend, set `VITE_API_URL=http://localhost:8000` and
+always request that origin for auth + `/api/*`.
 
 Production: HTTPS everywhere, `SESSION_SECURE_COOKIE=true`, and matching production domains in `FRONTEND_URL` / `SANCTUM_STATEFUL_DOMAINS`.
 
@@ -159,7 +161,7 @@ JSON body (one of):
 ## 9. Minimal TypeScript-style client sketch
 
 ```typescript
-const API_URL = process.env.NEXT_PUBLIC_API_URL!;
+const API_URL = import.meta.env.VITE_API_URL!;
 
 function xsrfHeader(): Record<string, string> {
   const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);

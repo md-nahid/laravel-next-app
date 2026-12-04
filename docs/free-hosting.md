@@ -1,5 +1,9 @@
 # Free test deployment
 
+> Archived: this guide describes the retired Next.js frontend and its Vercel
+> rewrites. The current `chat-app` uses TanStack Start and does not use this
+> deployment setup. Do not follow these frontend steps for the current app.
+
 This setup uses free tiers for a temporary test deployment:
 
 - **Vercel Hobby** serves the Next.js frontend.
@@ -78,7 +82,7 @@ Set `REVERB_SERVER_PORT` to `10000` on the Reverb service. Leave
 ## 3. Deploy the frontend
 
 1. Import the repository into [Vercel](https://vercel.com/).
-2. Set the project **Root Directory** to `next-app`.
+2. Set the project **Root Directory** to `chat-app`.
 3. Add these environment variables before deploying:
 
 | Variable | Value |

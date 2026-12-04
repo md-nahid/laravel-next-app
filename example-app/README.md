@@ -1,11 +1,15 @@
 # example-app (API)
 
-Headless Laravel 13 backend that exposes a JSON API for the Next.js and TanStack Start frontends. Authentication uses Laravel Sanctum SPA cookies with Laravel Fortify in headless mode.
+Headless Laravel 13 backend that exposes a JSON API for the TanStack Start
+frontend in `../tanstack-app`. The separate `../chat-app` frontend connects to
+NestJS in `../nest-app`. Authentication uses Laravel Sanctum SPA cookies with
+Laravel Fortify in headless mode.
 
 - PHP: 8.4
 - Database: PostgreSQL 17
 - Auth: Fortify + Sanctum
-- Frontends: separate apps in `../next-app` and `../tanstack-app`
+- Laravel frontend: `../tanstack-app`
+- NestJS frontend: `../chat-app`
 - Tooling: Composer, Pint, PHPUnit, Laravel Boost MCP
 
 ## Prerequisites
@@ -54,20 +58,13 @@ This means you usually do not need to run a separate setup step on a fresh machi
 
 ## Start the frontend
 
-This API can be used with either frontend.
+Use the TanStack Start frontend for this Laravel API.
 
 Open a second terminal and run:
 
 ```bash
-cd ../next-app
-npm install
-npm run dev
-```
-
-If you use Bun instead, this is the equivalent:
-
-```bash
-cd ../next-app
+cd ../tanstack-app
+cp .env.example .env.local
 bun install
 bun run dev
 ```
@@ -77,18 +74,9 @@ Then open:
 - Frontend: http://localhost:3000
 - API: http://localhost:8000
 
-To run the TanStack Start frontend instead, stop Next.js (both use port 3000)
-and run:
-
-```bash
-cd ../tanstack-app
-cp .env.example .env.local
-bun install
-bun run dev
-```
-
 Open http://localhost:3000. The frontend README documents its API and Reverb
-environment variables.
+environment variables. To use the separate NestJS-backed chat app, see
+[`../chat-app/README.md`](../chat-app/README.md).
 
 ## Common Docker commands
 
@@ -162,8 +150,8 @@ When running PHP on the host, set `DB_HOST=127.0.0.1` in your `.env` file.
 
 ## Authentication flow
 
-The frontend talks to this API at `http://localhost:8000` from
-`http://localhost:3000`. Run either Next.js or TanStack Start at a time.
+The TanStack Start frontend talks to this API at `http://localhost:8000` from
+`http://localhost:3000`.
 
 1. Request a CSRF cookie before state-changing requests:
    `GET /sanctum/csrf-cookie`
@@ -184,7 +172,7 @@ SANCTUM_STATEFUL_DOMAINS=localhost:3000,127.0.0.1:3000
 
 See [docs/docker.md](docs/docker.md) for the full Docker architecture and troubleshooting guide.
 
-### Quick Next.js fetch example
+### Quick browser fetch example
 
 ```ts
 const api = (path: string, init: RequestInit = {}) =>
@@ -241,7 +229,7 @@ routes/
   api.php               # /api/* routes (auth:sanctum)
   console.php           # Artisan closures
 config/
-  cors.php              # CORS for Next.js SPA
+  cors.php              # CORS for the browser SPA
   fortify.php           # views: false (headless / JSON)
   sanctum.php           # SPA stateful domains
 database/

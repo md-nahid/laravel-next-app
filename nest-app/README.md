@@ -1,11 +1,11 @@
 # NestJS API
 
-This is the standalone NestJS backend used by the Next.js frontend in
-`../next-app`. It runs against its own PostgreSQL database and does not require
+This is the standalone NestJS backend used by the TanStack Start frontend in
+`../chat-app`. It runs against its own PostgreSQL database and does not require
 or import Laravel application data.
 
-For production deployment with Neon and the Next.js frontend on Vercel, see the
-[deployment guide](../next-app/docs/deployment.md).
+For production deployment with Neon and the chat-app frontend, see the
+[deployment guide](../chat-app/docs/deployment.md).
 
 ## Stack
 

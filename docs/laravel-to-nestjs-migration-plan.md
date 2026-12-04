@@ -1,7 +1,7 @@
 # Laravel to NestJS Migration Plan
 
 This document is a step-by-step roadmap for replacing the Laravel API with a
-NestJS backend while keeping the existing Next.js frontend. The migration should
+NestJS backend while keeping the existing TanStack Start frontend. The migration should
 be incremental: keep Laravel running until NestJS implements and passes the
 same behavior for each feature. NestJS now uses a separate PostgreSQL
 container/database; transferring existing Laravel data is a distinct migration
@@ -9,12 +9,13 @@ task and must be planned before NestJS replaces Laravel for existing users.
 
 ## Current application
 
-- **Frontend:** Next.js in `../next-app`
+- **Laravel frontend:** TanStack Start in `../tanstack-app` (Laravel/Reverb)
+- **NestJS frontend:** TanStack Start in `../chat-app` (NestJS/Socket.IO)
 - **Backend:** Laravel in `../example-app`
 - **Database:** PostgreSQL
 - **Authentication:** Fortify + Sanctum SPA authentication using session cookies
   and CSRF protection
-- **Realtime chat:** Laravel Reverb, with Laravel Echo in the frontend
+- **Laravel realtime chat:** Reverb with Laravel Echo in `../tanstack-app`
 - **Core API features:** user search, user blocking, messaging, conversation
   history and per-user conversation deletion
 
@@ -25,8 +26,8 @@ Useful references:
   `../example-app/routes/channels.php`
 - Database schema: `../example-app/database/migrations/`
 - Feature behavior and regression cases: `../example-app/tests/Feature/`
-- Frontend API client: `../next-app/src/_api/client.ts`
-- Frontend realtime client: `../next-app/src/lib/echo.ts`
+- Laravel frontend API client: `../tanstack-app/src/lib/api.ts`
+- Laravel frontend realtime client: `../tanstack-app/src/lib/realtime.ts`
 - Frontend auth documentation: `../example-app/docs/frontend-login-registration.md`
 - Realtime chat documentation: `../example-app/docs/realtime-chat.md`
 
@@ -79,7 +80,7 @@ Useful references:
 
 ### Frontend compatibility requirements
 
-- The Next.js API client uses Axios with `withCredentials` and `withXSRFToken`,
+- The chat-app API client uses Axios with `withCredentials` and `withXSRFToken`,
   `Accept: application/json`, and `X-Requested-With: XMLHttpRequest`.
 - The frontend calls `/sanctum/csrf-cookie` before registration and login;
   register/login/logout are root-level Fortify paths, not under `/api`.
@@ -105,7 +106,7 @@ implementing and testing NestJS equivalents.
 ## Phase 2: Create and run the NestJS service
 
 - [x] Create a separate NestJS project in `../nest-app/` alongside
-      `example-app/` and `next-app/`.
+      `example-app/` and `chat-app/`.
 - [x] Add configuration and environment validation, structured logging, and a
       health endpoint.
 - [x] Set up TypeScript, formatting/linting, and unit/e2e test commands.
@@ -197,7 +198,7 @@ authentication redesign, not a transparent backend conversion. It affects
 frontend credential handling and should be decided deliberately before
 implementation.
 
-**Complete when:** The Next.js app can register, log in, reload while remaining
+**Complete when:** The chat-app can register, log in, reload while remaining
 authenticated, fetch the current user, and log out against NestJS.
 
 ## Phase 5: Port user and blocking APIs
@@ -233,11 +234,11 @@ the existing frontend can use them without unrelated changes.
 
 PostgreSQL-backed e2e coverage verifies messages, directional blocking,
 history ordering, and one-sided deletion. More edge-case regression coverage
-and Next.js verification remain. Sending a message does not yet emit a NestJS
+and chat-app verification remain. Sending a message does not yet emit a NestJS
 realtime event.
 
 **Complete when:** All chat REST operations pass their NestJS tests and work
-through the Next.js UI.
+through the chat-app UI.
 
 ## Phase 7: Replace realtime chat
 
@@ -248,7 +249,7 @@ through the Next.js UI.
 - [ ] Decide on the NestJS transport and frontend client together. Laravel
       Echo/Reverb and a typical NestJS Socket.IO gateway may use different
       protocols and are not automatically interchangeable.
-- [ ] Update the Next.js realtime client and environment variables if required.
+- [ ] Update the chat-app realtime client and environment variables if required.
 - [ ] Verify delivery between two authenticated browser sessions, reconnect
       behavior, and access denial for unauthorized subscriptions.
 

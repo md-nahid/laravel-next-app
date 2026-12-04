@@ -13,9 +13,10 @@ This guide explains how this project runs in Docker, what each file does, and ho
 | `app`      | `example-app`           | Laravel API (`php artisan serve` on port 8000) |
 | `postgres` | `example-app-postgres`  | PostgreSQL database                          |
 
-The frontends are **not** part of this Compose file. Next.js and TanStack Start
-run separately at `http://localhost:3000` (only one at a time); both talk to
-the API at `http://localhost:8000`.
+The frontends are **not** part of this Compose file. The TanStack Start frontend
+and the separate NestJS-backed chat-app run independently at
+`http://localhost:3000` (only one at a time). The TanStack app talks to this
+Laravel API at `http://localhost:8000`.
 
 ---
 

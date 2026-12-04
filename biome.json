@@ -77,7 +77,7 @@
       }
     },
     {
-      "includes": ["next-app/src/components/ui/**"],
+      "includes": ["chat-app/src/components/ui/**"],
       "linter": {
         "rules": {
           "a11y": {
@@ -96,16 +96,6 @@
           },
           "suspicious": {
             "noDocumentCookie": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["next-app/src/components/forms/form-string-field.tsx"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noExplicitAny": "off"
           }
         }
       }

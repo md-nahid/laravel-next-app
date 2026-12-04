@@ -342,7 +342,7 @@ public function test_user_can_message_another_user_who_has_not_blocked_them(): v
 
 **Description:** Type the single-user response field and expose mutations for the new block endpoints using the project's existing API builders.
 
-**File:** `next-app/src/_api/types.ts`
+**File:** `chat-app/src/_api/types.ts`
 
 **Location:** Add the selected-user type next to `User`.
 
@@ -356,7 +356,7 @@ export type SelectedUser = User & {
 
 **Explanation:** Keep `User` unchanged because other responses, including `/api/user`, do not currently contain this property.
 
-**File:** `next-app/src/_api/client.ts`
+**File:** `chat-app/src/_api/client.ts`
 
 **Location:** Add imports, the blocks query-key constant, type the `selectedUser` query, and add block/unblock mutations to `apiMutation`.
 
@@ -408,7 +408,7 @@ Add the following entry inside `apiMutation`:
 
 **Description:** Replace the current placeholder menu item with a block/unblock action driven by the single-user response. Refresh that response after the mutation completes.
 
-**File:** `next-app/src/app/(app)/dashboard/[id]/_blocks/chat-header.tsx`
+**File:** `chat-app/src/components/chat/chat-header.tsx`
 
 **Location:** Add React Query mutation imports and query-client setup in `ChatHeader()`, then replace the current `DropdownMenuItem` that always says `Block`.
 
@@ -466,7 +466,7 @@ Also add `apiMutation` to the import from `@/_api/client`.
 
 **Description:** Show Laravel's `403` message to the sender. Do not hide the composer based on `is_blocked_by_me`: that field says whether the current user blocked the recipient, not whether the recipient blocked the current user.
 
-**File:** `next-app/src/app/(app)/dashboard/[id]/_blocks/chat-form.tsx`
+**File:** `chat-app/src/components/chat/chat-form.tsx`
 
 **Location:** The existing `onError` callback in `ChatForm()` already displays the API message; retain this code while adding the server check.
 
@@ -504,7 +504,7 @@ When a recipient has blocked the sender, `POST /api/conversations/{receiverId}` 
 
 ## Step 10: Verify the changes
 
-**Description:** Run the focused Laravel tests, then the Next.js typecheck and lint scripts.
+**Description:** Run the focused Laravel tests, then the chat-app typecheck and lint scripts.
 
 **File:** `example-app/tests/Feature/Chat/UserBlockingTest.php` and `example-app/tests/Feature/Chat/ListUsersTest.php`
 
@@ -519,11 +519,11 @@ php artisan test --compact tests/Feature/Chat/ListUsersTest.php
 
 **Explanation:** These cover the backend behavior and response contract without running unrelated tests.
 
-**File:** `next-app/package.json`
+**File:** `chat-app/package.json`
 
 **Location:** Existing `typecheck` and `lint` scripts.
 
-**Code:** Run from `next-app`:
+**Code:** Run from `chat-app`:
 
 ```bash
 bun run typecheck

@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "example-app/api",
     "type": "project",
-    "description": "Headless Laravel API backend (Next.js frontend lives in a separate project).",
+    "description": "Headless Laravel API backend for the TanStack Start frontend.",
     "keywords": [
         "laravel",
         "framework"

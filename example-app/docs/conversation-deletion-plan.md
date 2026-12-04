@@ -204,7 +204,7 @@ after new messages should hide those messages for the deleting user too.
 **Description:** Expose the DELETE endpoint through the existing mutation
 builder and mutation factory rather than adding a new HTTP helper.
 
-**File:** `next-app/src/_api/client.ts`
+**File:** `chat-app/src/_api/client.ts`
 
 **Location:** Add `mutationBuilderDelete` to the existing import from
 `./mutation-factory`, then add a delete mutation under `apiMutation.chat`.
@@ -239,7 +239,7 @@ user remains determined by Sanctum.
 action. On success, refresh the active conversation and show feedback. Keep the
 user on the chat page so they can continue the conversation.
 
-**File:** `next-app/src/app/(app)/dashboard/[id]/_blocks/chat-header.tsx`
+**File:** `chat-app/src/components/chat/chat-header.tsx`
 
 **Location:** Add a delete mutation using `useMutation`, `apiMutation.chat.delete`,
 and the existing conversation query key. Connect it to the current Delete menu
@@ -320,11 +320,11 @@ php artisan test --compact tests/Feature/Chat/ConversationDeletionTest.php
 **Explanation:** Verifies deletion authorization, cutoff behavior, and
 per-participant message visibility.
 
-**File:** `next-app/package.json`
+**File:** `chat-app/package.json`
 
 **Location:** Existing `typecheck` and `lint` scripts.
 
-**Code:** Run from `next-app`:
+**Code:** Run from `chat-app`:
 
 ```bash
 bun run typecheck

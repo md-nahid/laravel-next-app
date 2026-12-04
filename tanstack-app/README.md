@@ -13,7 +13,7 @@ Start Laravel, PostgreSQL, the queue worker, and Reverb from `example-app/`:
 docker compose up -d
 ```
 
-The app uses `http://localhost:3000`, the same port as `next-app`; run one
+The app uses `http://localhost:3000`, the same port as `chat-app`; run one
 frontend dev server at a time. Vite is configured to fail instead of silently
 switching to another port if 3000 is occupied. Laravel's default CORS and
 Sanctum settings already allow this origin. `SESSION_DOMAIN=localhost` keeps

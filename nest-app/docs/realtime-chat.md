@@ -1,14 +1,14 @@
 # NestJS Realtime Chat Implementation Guide
 
 > Implementation status: the NestJS gateway, session authentication,
-> recipient notification, Next.js client hook, and PostgreSQL-backed socket
+> recipient notification, chat-app client hook, and PostgreSQL-backed socket
 > integration checks are implemented. This guide records the design and
 > verification points.
 
 ## Outcome
 
 When user A sends a message using the existing REST endpoint, NestJS saves it
-to PostgreSQL and notifies connected user B over Socket.IO. B's Next.js chat
+to PostgreSQL and notifies connected user B over Socket.IO. B's chat-app UI
 then refetches the existing conversation endpoint. REST remains responsible for
 creating messages and loading history; the socket only announces that saved
 history changed.
@@ -29,10 +29,10 @@ a second message store.
 - `nest-app/src/auth/session.service.ts` validates the session cookie.
 - `nest-app/src/main.ts` already configures credentialed HTTP CORS from
   `CORS_ORIGINS`.
-- `next-app/src/_api/api.ts` already configures credentialed Axios requests.
-- `next-app/src/app/(app)/dashboard/[id]/_blocks/chat-conversations.tsx`
+- `chat-app/src/_api/api.ts` already configures credentialed Axios requests.
+- `chat-app/src/components/chat/chat-conversations.tsx`
   currently polls conversation history every five seconds.
-- `next-app/src/app/(app)/dashboard/[id]/_blocks/chat-form.tsx` refreshes
+- `chat-app/src/components/chat/chat-form.tsx` refreshes
   history after the sender's REST request succeeds.
 
 ## Event contract
@@ -67,12 +67,12 @@ conversation query and reads the canonical, authorized response from
 | Nest | `src/conversations/conversations.module.ts` | Import the realtime module. |
 | Nest | `src/conversations/conversations.service.ts` | Notify the recipient after a successful message insert. |
 | Nest | `test/api.integration.e2e-spec.ts` | Test socket authentication and recipient-only message delivery with the existing API integration flow. |
-| Next | `package.json` / `bun.lock` | Add the Socket.IO client dependency. |
-| Next | `src/_api/types.ts` | Define the event payload type. |
-| Next | `src/lib/use-chat-realtime.ts` | Own one authenticated socket for the open chat and invalidate history. |
-| Next | `src/app/(app)/dashboard/[id]/_blocks/chat-conversations.tsx` | Connect the hook and remove five-second polling. |
-| Next | `src/app/(app)/dashboard/[id]/_blocks/chat-form.tsx` | Invalidate only the conversation just sent to. |
-| Docs | `nest-app/README.md` and `next-app/README.md` | Document the local and deployed WebSocket URL/origin. |
+| chat-app | `package.json` / `bun.lock` | Add the Socket.IO client dependency. |
+| chat-app | `src/_api/types.ts` | Define the event payload type. |
+| chat-app | `src/lib/use-chat-realtime.ts` | Own one authenticated socket for the open chat and invalidate history. |
+| chat-app | `src/components/chat/chat-conversations.tsx` | Connect the hook and remove five-second polling. |
+| chat-app | `src/components/chat/chat-form.tsx` | Invalidate only the conversation just sent to. |
+| Docs | `nest-app/README.md` and `chat-app/README.md` | Document the local and deployed WebSocket URL/origin. |
 
 ## Implementation sequence
 
@@ -84,7 +84,7 @@ From `nest-app/`:
 bun add @nestjs/websockets @nestjs/platform-socket.io socket.io
 ```
 
-From `next-app/`:
+From `chat-app/`:
 
 ```bash
 bun add socket.io-client
@@ -224,14 +224,14 @@ Preserve the current rules: missing recipient remains `404`, self-message
 remains `422`, and a recipient who blocked the sender remains `403`. None of
 these rejected sends should emit an event.
 
-### 5. Add the Next.js socket hook
+### 5. Add the chat-app socket hook
 
-Add `MessageCreatedEvent` to `next-app/src/_api/types.ts`. Add
+Add `MessageCreatedEvent` to `chat-app/src/_api/types.ts`. Add
 `src/lib/use-chat-realtime.ts` with a hook that takes the authenticated user's
 ID and the open partner ID. The hook should:
 
 1. Do nothing until the existing `apiQuery.me.query()` has returned a user.
-2. Connect to the origin of `NEXT_PUBLIC_REST_API_ENDPOINT` with
+2. Connect to the origin of `VITE_REST_API_ENDPOINT` with
    `withCredentials: true` and `autoConnect: false`.
 3. Listen for `connect` and invalidate the open chat query. This also reloads
    messages missed while disconnected.
@@ -248,15 +248,13 @@ conversation query key's partner parameter a string, matching the existing
 `id` prop:
 
 ```ts
-"use client";
-
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { io } from "socket.io-client";
 import { apiQuery } from "@/_api/client";
 import type { MessageCreatedEvent } from "@/_api/types";
 
-const apiUrl = process.env.NEXT_PUBLIC_REST_API_ENDPOINT;
+const apiUrl = import.meta.env.VITE_REST_API_ENDPOINT;
 
 export function useChatRealtime({
   currentUserId,
@@ -328,7 +326,7 @@ Example integration:
 
 ```tsx
 const { data: user } = useQuery(apiQuery.me.query());
-useChatRealtime({ currentUserId: user?.id, partnerId: Number(id) });
+useChatRealtime({ currentUserId: user?.id, partnerId: id });
 
 const conversationQuery = useInfiniteQuery(
   apiQuery.chat.getConversation.query({
@@ -354,7 +352,7 @@ only to the recipient.
 The client derives the socket origin from the existing API endpoint:
 
 ```env
-NEXT_PUBLIC_REST_API_ENDPOINT=http://localhost:3001/api
+VITE_REST_API_ENDPOINT=http://localhost:3001/api
 ```
 
 Keep the Nest `.env` origin allowlist aligned with the browser URL:
@@ -363,7 +361,7 @@ Keep the Nest `.env` origin allowlist aligned with the browser URL:
 CORS_ORIGINS=http://localhost:3000
 ```
 
-Start PostgreSQL and Nest in `nest-app/`, then the frontend in `next-app/`.
+Start PostgreSQL and Nest in `nest-app/`, then the frontend in `chat-app/`.
 Both services must remain running. In production use HTTPS/WSS, exact
 frontend origins, and cookies configured for the frontend/API domain
 relationship. Since the frontend calls Nest directly, browser cookie policy
@@ -389,7 +387,7 @@ these assertions when extending it:
   after the message row has been saved.
 - Existing HTTP response shapes and API integration tests remain unchanged.
 
-### Next.js
+### chat-app (TanStack Start)
 
 Verify:
 
@@ -406,7 +404,7 @@ Verify:
 - [ ] Extract and reuse HTTP identity validation for Socket.IO.
 - [ ] Authenticate the handshake before joining the server-assigned user room.
 - [ ] Emit `message.created` only after the saved row exists.
-- [ ] Add focused NestJS and Next.js tests.
+- [ ] Add focused NestJS and chat-app tests.
 - [ ] Wire the hook into `chat-conversations.tsx` and remove polling.
 - [ ] Update setup docs and verify the two-account manual flow.
 
